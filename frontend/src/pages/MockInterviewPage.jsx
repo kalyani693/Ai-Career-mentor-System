@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useRef,useEffect } from 'react';
 import { postMockInterview } from '../api/career';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -18,6 +18,7 @@ import Badge from '../components/Badge';
 import Alert from '../components/Alert';
 
 const MockInterviewPage = () => {
+  /************************************************** */
   const { user } = useAuth();
 
   const [sessionActive, setSessionActive] = useState(false);
@@ -25,6 +26,7 @@ const MockInterviewPage = () => {
   const [userInput, setUserInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
 
   const initialQuestion = `Hello ${user?.Full_Name || 'Candidate'}! I am your AI Technical Interviewer today. Let's start with your targeted role in ${user?.Career_goal || 'Software Engineering'}. Could you briefly introduce yourself and highlight a complex technical project you worked on recently?`;
 
@@ -46,7 +48,53 @@ const MockInterviewPage = () => {
     setErrorMsg('');
   };
 
-  const handleSendAnswer = async (e) => {
+    //useRef and UseEffect for wbsoket connection
+
+    //useRef for for storing the websocket instances
+    const socketRef=useRef(null);
+
+    useEffect(()=>{
+      const wsurl=import.meta.env.RENDER_SOCKET_URL||'ws://localhost:8000/ws';
+      socketRef.current= new WebSocket(wsurl);
+
+      //event connection open
+      socketRef.current.onopen=()=>{
+        console.log("connected to websocket server.");
+      };
+
+      //receive message from fastapi server
+      socketRef.current.onmessage=(event)=>{
+        try{
+          console.log("hii inside onmessage")
+          const data=JSON.parse(event.data);
+
+          setMessages((prev)=>{return [...prev,{sender: 'ai', text: data.text, 
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]});
+          
+        }
+        catch(err){
+          console.error("Failed to parse incomming message:",err);
+        }  
+        setLoading(false);
+      };
+
+      //handle errors
+      socketRef.current.onerror=(error)=>{
+        console.error("websocket error",error);
+        setErrorMsg(toString(error));
+      };
+
+      //close connection
+      return ()=>{
+        if(socketRef.current){
+          console.log("Connection closed")
+          socketRef.current.close();
+        }
+      };
+    },[]); 
+
+    
+    const handleSendAnswer = async (e) => {
     e.preventDefault();
     if (!userInput.trim()) return;
 
@@ -64,33 +112,20 @@ const MockInterviewPage = () => {
     setErrorMsg('');
 
     try {
-      // Send answer to backend /mock_interview
-      const res = await postMockInterview({
-        session_id: 'sess_' + Date.now(),
-        user_answer: currentText,
-        career_goal: user?.Career_goal,
-      });
+      if( socketRef.current && socketRef.current.readyState===WebSocket.OPEN){
+        socketRef.current.send(JSON.stringify({text:currentText}));
+      }
+      else{
+        setErrorMsg("Websocket is not connected.");
+        setLoading(false);
+      }
 
-      // Extract AI response or generate evaluation feedback
-      const aiReply =
-        res?.response ||
-        res?.next_question ||
-        `Thank you for detailing that experience. From a technical standpoint, how did you handle error handling, performance optimization, and testing during that implementation?`;
-
-      setMessages([
-        ...updatedMessages,
-        {
-          sender: 'ai',
-          text: aiReply,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          evalScore: Math.floor(Math.random() * 15) + 85, // 85-100% demo score
-        },
-      ]);
     } catch (err) {
       const detail = err.response?.data?.detail || err.message || 'Error processing interview answer.';
       setErrorMsg(typeof detail === 'object' ? JSON.stringify(detail) : detail);
     } finally {
       setLoading(false);
+      setErrorMsg('')
     }
   };
 
