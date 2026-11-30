@@ -54,7 +54,8 @@ const MockInterviewPage = () => {
     const socketRef=useRef(null);
 
     useEffect(()=>{
-      const wsurl=import.meta.env.RENDER_SOCKET_URL||'ws://localhost:8000/ws';
+      socket_url=import.meta.env.VITE_SOCKET_URL
+      const wsurl=socket_url||'ws://localhost:8000/ws';
       socketRef.current= new WebSocket(wsurl);
 
       //event connection open
@@ -153,7 +154,7 @@ const MockInterviewPage = () => {
         )}
       </div>
 
-      {errorMsg && <Alert type="error" message={errorMsg} onClose={() => setErrorMsg('')} />}
+      {errorMsg && <Alert type="error" message={'Disconnected'||errorMsg} onClose={() => setErrorMsg('')} />}
 
       {/* Start Banner / Active Interview Chat */}
       {!sessionActive ? (
