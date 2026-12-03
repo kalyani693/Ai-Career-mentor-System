@@ -54,9 +54,8 @@ const MockInterviewPage = () => {
     const socketRef=useRef(null);
 
     useEffect(()=>{
-      socket_url=import.meta.env.VITE_SOCKET_URL;
-      const wsurl=socket_url;
-      socketRef.current= new WebSocket(wsurl);
+      const socket_url=import.meta.env.VITE_SOCKET_URL;
+      socketRef.current= new WebSocket(socket_url);
 
       //event connection open
       socketRef.current.onopen=()=>{
