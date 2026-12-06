@@ -113,7 +113,8 @@ const MockInterviewPage = () => {
 
     try {
       if( socketRef.current && socketRef.current.readyState===WebSocket.OPEN){
-        socketRef.current.send(JSON.stringify({text:currentText}));
+        //socketRef.current.send(JSON.stringify({text:currentText}));
+        socketRef.current.send(JSON.stringify({text:messages}))
       }
       else{
         setErrorMsg("Websocket is not connected.");
