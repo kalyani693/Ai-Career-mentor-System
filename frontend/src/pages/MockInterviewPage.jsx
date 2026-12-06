@@ -68,7 +68,7 @@ const MockInterviewPage = () => {
           console.log("hii inside onmessage")
           const data=JSON.parse(event.data);
 
-          setMessages((prev)=>{return [...prev,{role: 'ai', content: data.text, 
+          setMessages((prev)=>{return [...prev,{role: 'ai', content: data.content, 
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]});
           
         }
