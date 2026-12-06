@@ -34,8 +34,8 @@ const MockInterviewPage = () => {
     setSessionActive(true);
     setMessages([
       {
-        sender: 'ai',
-        text: initialQuestion,
+        role: 'ai',
+        content: initialQuestion,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
@@ -68,7 +68,7 @@ const MockInterviewPage = () => {
           console.log("hii inside onmessage")
           const data=JSON.parse(event.data);
 
-          setMessages((prev)=>{return [...prev,{sender: 'ai', text: data.text, 
+          setMessages((prev)=>{return [...prev,{role: 'ai', content: data.text, 
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]});
           
         }
@@ -104,7 +104,7 @@ const MockInterviewPage = () => {
     // Append User Answer
     const updatedMessages = [
       ...messages,
-      { sender: 'user', text: currentText, timestamp: time },
+      { role: 'user', content: currentText, timestamp: time },
     ];
     setMessages(updatedMessages);
     setUserInput('');
@@ -200,35 +200,35 @@ const MockInterviewPage = () => {
                 <div
                   key={idx}
                   className={`flex items-start space-x-3 ${
-                    msg.sender === 'user' ? 'flex-row-reverse space-x-reverse' : ''
+                    msg.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''
                   }`}
                 >
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-xs ${
-                      msg.sender === 'user'
+                      msg.role === 'user'
                         ? 'bg-brand-800 text-white'
                         : 'bg-gradient-to-tr from-brand-900 to-brand-700 text-white'
                     }`}
                   >
-                    {msg.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                    {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                   </div>
 
-                  <div className={`max-w-xl space-y-1 ${msg.sender === 'user' ? 'text-right' : 'text-left'}`}>
+                  <div className={`max-w-xl space-y-1 ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>
                     <div className="flex items-center space-x-2 text-[10px] text-slate-400">
                       <span className="font-semibold text-slate-600">
-                        {msg.sender === 'user' ? user?.Username || 'Candidate' : 'AI Interviewer'}
+                        {msg.role === 'user' ? user?.Username || 'Candidate' : 'AI Interviewer'}
                       </span>
                       <span>• {msg.timestamp}</span>
                     </div>
 
                     <div
                       className={`p-4 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
-                        msg.sender === 'user'
+                        msg.role === 'user'
                           ? 'bg-brand-800 text-white rounded-tr-none'
                           : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
                       }`}
                     >
-                      <p className="whitespace-pre-line">{msg.text}</p>
+                      <p className="whitespace-pre-line">{msg.content}</p>
 
                       {msg.evalScore && (
                         <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-brand-800 font-semibold">
@@ -285,7 +285,7 @@ const MockInterviewPage = () => {
                     Questions Answered
                   </span>
                   <span className="text-xl font-extrabold text-slate-900">
-                    {messages.filter((m) => m.sender === 'user').length}
+                    {messages.filter((m) => m.role === 'user').length}
                   </span>
                 </div>
                 <div>
