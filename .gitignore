@@ -7,7 +7,7 @@ sample.py
 .venv
 __pycache__
 chatbotData
-Mock_Interview_chatbot
+MockInterviewBot
 backend.zip
 RAG
 sampledata
