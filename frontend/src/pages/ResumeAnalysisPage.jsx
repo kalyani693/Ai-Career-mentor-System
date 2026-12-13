@@ -188,14 +188,14 @@ const ResumeAnalysisPage = () => {
                   ATS Match Score
                 </span>
                 <h3 className="text-3xl font-extrabold mt-1">
-                  {analysisData.ATS_Score}% Compatibility
+                  {analysisData.ATS_Score} Compatibility
                 </h3>
                 <p className="text-xs text-slate-300 mt-1">
                   Based on AI role comparison against your declared career target.
                 </p>
               </div>
               <div className="w-24 h-24 rounded-full border-4 border-brand-400/30 flex items-center justify-center bg-brand-800/80 font-black text-2xl text-brand-200 shadow-inner">
-                {analysisData.ATS_Score}%
+                {analysisData.ATS_Score}
               </div>
             </div>
           )}
