@@ -1,8 +1,8 @@
-# AI Career Mentor System
+# 🤖AI Career Mentor System 
 
 AI Career Mentor is a full-stack career guidance platform with a React frontend and FastAPI backend. It supports candidate and administrator accounts, resume analysis, career roadmaps, interview practice questions, profile management, and AI-assisted Mock Interview.
 
-## Features
+## Features ✨
 
 - Candidate registration and JWT login.
 - Admin registration and JWT login.
@@ -14,7 +14,7 @@ AI Career Mentor is a full-stack career guidance platform with a React frontend 
 - Admin dashboard with candidate search and system statistics.
 - Protected candidate and administrator routes.
 
-## Technology Stack
+## Technology Stack ⚙ 
 
 ### Frontend
 
@@ -36,7 +36,7 @@ AI Career Mentor is a full-stack career guidance platform with a React frontend 
 - Supabase storage
 - Google GenAI, Groq, and OpenRouter integrations
 
-## Project Structure
+## Project Structure 📁
 
 ```text
 .
@@ -200,6 +200,6 @@ No license file is currently included in this repository. Add one before redistr
 
 <div align="center">
   <strong>AI Career Mentor System</strong><br>
-  Built with React, FastAPI, PostgreSQL, and AI integrations.
+  Built with React, FastAPI, PostgreSQL, and AI integrations.<br>
   Star ⭐ This repository if you liked it.
 </div>
