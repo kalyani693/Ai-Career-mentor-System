@@ -47,7 +47,7 @@ class authentication():
             user_data=model.registered_users(Full_Name=info.Full_Name,Username=info.Username,Email=info.Email,
                                             hashed_Password=hashpassword,Highest_Class=info.Highest_Class,
                                             Career_goal=info.Career_goal,University=info.University,CGPA=info.CGPA,is_active=True,
-                                            Resume_file_path=file.filename if file else None)
+                                            Resume_file_path=file.filename if file else None,Profile_img_path=None,Profile_img_url= None)
             db.add(user_data)
 
 
@@ -59,7 +59,7 @@ class authentication():
             if file:
                 extension = getattr(file, "content_type", None) or "application/octet-stream"
                 data=model.users_resume(Username=info.Username,File_Name=file.filename,Extension=extension,File_Size=file.size,
-                                        Extracted_text=resume_data,Resume_report=resume_report,Uploaded_at=datetime.now(),File_path="--")#resume_data.get("Information")[0].get("text")[0]
+                                        Extracted_text=resume_data,Resume_report=resume_report,Uploaded_at=datetime.now(),is_Primary=True)#resume_data.get("Information")[0].get("text")[0]
                 db.add(data)
             
             db.commit()

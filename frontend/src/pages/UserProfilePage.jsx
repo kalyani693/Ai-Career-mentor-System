@@ -92,7 +92,8 @@ const UserProfilePage = () => {
         setSuccessMsg(res.response || 'Profile picture updated successfully!');
         await refreshProfile();
       } catch (err) {
-        const detail = err.response?.data?.detail || err.message || 'Failed to update profile picture.';
+        console.error('Error uploading profile picture:', err);
+        const detail = 'Failed to update profile picture.Please check your Network connection or try again later.';
         setErrorMsg(typeof detail === 'object' ? JSON.stringify(detail) : detail);
       } finally {
         setPicLoading(false);
@@ -109,7 +110,8 @@ const UserProfilePage = () => {
       logout();
       navigate('/register');
     } catch (err) {
-      const detail = err.response?.data?.detail || err.message || 'Failed to delete account.';
+      console.error('Error deleting account:', err);
+      const detail = 'Failed to delete account.';
       setErrorMsg(typeof detail === 'object' ? JSON.stringify(detail) : detail);
       setDeleteLoading(false);
       setShowDeleteModal(false);
@@ -169,7 +171,7 @@ const UserProfilePage = () => {
           <Card className="text-center">
             <div className="relative inline-block mb-4">
               <div className="w-24 h-24 rounded-full bg-brand-800 text-white font-black text-3xl flex items-center justify-center mx-auto shadow-md">
-                {toTitlecase(user?.Full_Name ? user.Full_Name.charAt(0).toUpperCase() : 'U')}
+                <img src={user?.Profile_img_url||"/profile.png"} alt="profile" className="block w-full h-full rounded-full object-cover "/> : 
               </div>
             </div>
 
@@ -183,8 +185,11 @@ const UserProfilePage = () => {
                 className="cursor-pointer text-xs font-semibold text-brand-700 hover:text-brand-900 inline-flex items-center space-x-1"
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>{picLoading ? 'Uploading Picture...' : 'Update Profile Picture'}</span>
+                <span>{picLoading ? 'Uploading Picture...' : 'Update Profile Picture'}</span>  
               </label>
+              <p className="text-xs text-slate-500 font-medium">{"Images Format : jpeg/png/webp"}</p>
+              <p className="text-xs text-slate-500 font-medium">{"Size <=2 MB"}</p>
+              
               <input
                 type="file"
                 accept="image/*"
@@ -215,6 +220,8 @@ const UserProfilePage = () => {
                     {resumeLoading ? 'Uploading Resume...' : 'Upload New Resume PDF'}
                   </span>
                 </label>
+                <p className="text-xs text-slate-500 font-medium">{"PDF Format Only"}</p>
+                <p className="text-xs text-slate-500 font-medium">{"Size <=10 MB"}</p>
               </div>
             </div>
           </Card>

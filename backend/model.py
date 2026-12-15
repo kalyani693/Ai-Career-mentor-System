@@ -82,6 +82,7 @@ class user_profile(BaseModel):
     Career_goal:str
     University:str
     CGPA:float
+    Profile_img_url:str|None
 
 class edit(str,Enum):
    Full_Name="Full_Name"
@@ -96,7 +97,7 @@ class editDetails(BaseModel):
    changed_value:str
 
 
-#options of confirmation for logout
+#options of confirmation for logout and delete account
 class option(str,Enum):
   Yes="Yes",
   No="No"

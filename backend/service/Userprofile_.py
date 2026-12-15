@@ -1,22 +1,35 @@
-from sqlalchemy import text,select
+import uuid
+from core.supabase_client import supabase
 from fastapi import HTTPException
-from database.schemas import registered_users
 
 
-async def editprofile(what_to_edit,changed_value,db,user_info):
-    try: 
-        stmt=select(registered_users).where(registered_users.Email==user_info.Email)
-        user=db.scalars(stmt).first()
+async def upload_file(file,bucket:str,filename:str,content_type:str|None):
+    try:
+        extension=filename.rsplit(".",1)[-1].lower()
+        file_path=f"{filename}/{uuid.uuid4()}.{extension}"
 
-        if user:
-            setattr(user,what_to_edit,changed_value)
-            db.commit()
-            return {"response":f"Updated successfully. {getattr(user,what_to_edit)}"}                     
+        result= supabase.storage.from_(bucket).upload(path=file_path,file=file,
+                                                  file_options={"content-type":content_type,"upsert":"false"})
+
+        return {
+            "result":result,
+            "file_path":file_path,
+            "Bucket":bucket
+        }
     except Exception as e:
-        raise HTTPException(status_code=500,detail=f"Error in updating user profile. Error:{str(e)}")        
-    
-async def uploadResume(db,newResume,user):
-    pass  
+        raise HTTPException(500,f"Error:{str(e)}") 
 
-async def updatePic(db,newResume,user):
-    pass
+
+async def delete_file(bucket:str,file_path:str):
+    try:
+      return supabase.storage.from_(bucket).remove([file_path])
+    except Exception as e:
+        raise HTTPException(500,f"Error:{str(e)}") 
+
+
+
+async def generate_signed_url(bucket:str,file_path:str):
+    result=supabase.storage.from_(bucket).create_signed_url(file_path,300)
+
+    return {"Signed_URL":result["signedURL"]}
+

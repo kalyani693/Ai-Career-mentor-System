@@ -44,3 +44,4 @@ pytesseract
 uuid-utils
 mangum
 python-multipart
+supabase
