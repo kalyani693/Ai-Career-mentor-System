@@ -2,11 +2,13 @@ from fastapi import APIRouter,UploadFile,File,Depends,HTTPException,Form,status
 from database.schemas import getdb,registered_users,users_resume
 from model import user_profile,editDetails
 from sqlalchemy.orm import session
-from sqlalchemy import select
+from sqlalchemy import select,update
 from typing import Annotated
 from database.schemas import getdb
 from service.registration import authentication,check_user
 from service.Userprofile_ import upload_file,delete_file,generate_signed_url
+from service.resume_analysis import generate_resume_report
+from service.core_services import extract_text_from_pdf
 from datetime import datetime
 
 auth=authentication()
@@ -61,37 +63,69 @@ async def uploadRes(db:dependancy,is_primary:bool,newResume:UploadFile=File(...)
 
     await newResume.seek(0)
 
-    #add file on supabase storage
-    result=upload_file(content,"Resumes",str(newResume.filename),content_type=newResume.content_type)
-    #store file info in postgres db
-    new_resume=users_resume(
-         #add cols
-         Username=user.Username,
-         File_Name=newResume.filename,
-         Extension=result["filepath"].rsplit(".",1)[-1],
-         File_Size=len(content)/(1024*1024),
-         Extracted_text=None,#call kro iske service ko
-         Resume_report=None,#call,
-         Uploaded_at=datetime.now(),
-         File_path=result["filepath"],
-         is_Primary=is_primary)
+    try:
+          #add file on supabase storage
+          result=await upload_file(content,"Resumes",str(newResume.filename),content_type=newResume.content_type)
 
 
-    db.add(new_resume)
-    db.commit()
-    db.refresh(new_resume)
+          #set previous primary resume to false if new resume is primary
+          if is_primary:
+               db.execute(update(users_resume).where(users_resume.Username == user.Username and users_resume.is_Primary == True).values(is_Primary=False))
+
+          extracted_text=await extract_text_from_pdf(newResume) if newResume else None
+          if extracted_text:
+               resume_report=await generate_resume_report(extracted_text,user.Career_goal)
+
+          resume_signed_url=await generate_signed_url("Resumes",result["filepath"])     
+
+          #store file info in postgres db
+          new_resume=users_resume(
+               #add cols
+               Username=user.Username,
+               File_Name=newResume.filename,
+               Extension=result["filepath"].rsplit(".",1)[-1],
+               File_Size=len(content)/(1024*1024),
+               Extracted_text=extracted_text,
+               Resume_report=resume_report,
+               Uploaded_at=datetime.now(),
+               File_path=result["filepath"],
+               Resume_signed_url=resume_signed_url["Signed_URL"],
+               is_Primary=is_primary)
+
+
+          db.add(new_resume)
+          db.commit()
+          db.refresh(new_resume)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"failed to store new resume in database. error:{str(e)}")
+             
 
     return{"message":"Resume Uploaded successfully",
-           "resume_id":new_resume.id}
+           "resume_id":new_resume.idx}
+
+@router.get("/getResume")
+async def userResume(db:dependancy,user=Depends(check_user)):
+     try: 
+          stmt=select(users_resume).where(users_resume.Username==user.Username)
+          data=db.scalars(stmt).all()
+
+          return {"total results":len(data),
+                  "response":data}
+     
+     except Exception as e:
+          raise HTTPException(status_code=500,detail=f"Error in Accesing resumes from database. Error:{str(e)}") 
+
+    
+
 
 @router.get("/resumeDownload/{resume_id}")
 async def downloadRes(resume_id:int,db:dependancy,user=Depends(check_user)):
-     resume=db.query(users_resume).filter(users_resume.id==resume_id,users_resume.Username==user.Username).first()
+     resume=db.query(users_resume).filter(users_resume.idx==resume_id,users_resume.Username==user.Username).first()
 
      if not resume:
           raise HTTPException(404," Resume not Found")
 
-     signed_url=generate_signed_url("Resumes",resume.File_path)
+     signed_url=await generate_signed_url("Resumes",resume.File_path)
 
      return {"download_url":signed_url}
 

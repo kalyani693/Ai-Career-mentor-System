@@ -13,7 +13,7 @@ async def upload_file(file,bucket:str,filename:str,content_type:str|None):
 
         return {
             "result":result,
-            "file_path":file_path,
+            "filepath":file_path,
             "Bucket":bucket
         }
     except Exception as e:

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { editProfile, editResume, editProfilePic } from '../api/profile';
+import { editProfile, editResume, editProfilePic, getUserResumes } from '../api/profile';
 import { deleteUserAccount } from '../api/auth';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { User, Edit, Upload, Trash2, Check, Sparkles, FileText, AlertTriangle } from 'lucide-react';
@@ -29,6 +29,60 @@ const UserProfilePage = () => {
   // Delete modal state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // Uploaded resumes list
+  const [resumes, setResumes] = useState([]);
+  const [resumesLoading, setResumesLoading] = useState(false);
+
+  // Backend already returns only this user's resumes; sort newest first.
+  const loadResumeList = async () => {
+    const res = await getUserResumes();
+    const list = Array.isArray(res?.response) ? res.response : [];
+    return list.sort((a, b) => new Date(b.Uploaded_at) - new Date(a.Uploaded_at));
+  };
+
+  const fetchResumes = async () => {
+    if (!user?.Username) return;
+    setResumesLoading(true);
+    try {
+      setResumes(await loadResumeList());
+    } catch (err) {
+      console.error('Error fetching resumes:', err);
+      setResumes([]);
+    } finally {
+      setResumesLoading(false);
+    }
+  };
+
+  // Signed URLs expire, so fetch a fresh one on click before opening the resume.
+  const handleOpenResume = async (e, resume) => {
+    e.preventDefault();
+    // Open the tab synchronously so popup blockers don't block it after the await.
+    const newTab = window.open('', '_blank');
+    try {
+      const fresh = await loadResumeList();
+      const match = fresh.find((r) => r.idx === resume.idx);
+      const url = match?.Resume_signed_url;
+      if (!url) throw new Error('Resume link unavailable');
+      setResumes(fresh);
+      if (newTab) {
+        newTab.opener = null;
+        newTab.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (err) {
+      console.error('Error opening resume:', err);
+      if (newTab) newTab.close();
+      setSuccessMsg('');
+      setErrorMsg('Could not open this resume. Please try again.');
+    }
+  };
+
+  useEffect(() => {
+    fetchResumes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.Username]);
 
   const handleStartEdit = (field, currentVal) => {
     setEditingField(field);
@@ -64,12 +118,23 @@ const UserProfilePage = () => {
       setErrorMsg('');
       setSuccessMsg('');
 
+      //create popup to ask whether this selected resume is primary or not.
+      //now use this info from alert to send to backend whether this resume is primary or not.
+      const primary = window.confirm("Is this your primary resume for AI analysis? Click 'OK' for Yes, 'Cancel' for No.");
+
+      console.log("primary:",primary);
+
+      // window.confirm returns a boolean (true = OK, false = Cancel)
+      const is_primary = primary;
+
       try {
-        const res = await editResume(file);
+        const res = await editResume(file, is_primary);
         setSuccessMsg(res.response || 'Resume updated successfully!');
         await refreshProfile();
+        await fetchResumes();
       } catch (err) {
-        const detail = err.response?.data?.detail || err.message || 'Failed to upload new resume.';
+        const detail = 'Failed to upload new resume.';
+        console.error('Error uploading resume:', err);
         setErrorMsg(typeof detail === 'object' ? JSON.stringify(detail) : detail);
       } finally {
         setResumeLoading(false);
@@ -286,6 +351,36 @@ const UserProfilePage = () => {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Uploaded Resumes */}
+            <div className="pt-4 mt-2 border-t border-slate-100">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">
+                Uploaded Resumes
+              </span>
+              {resumesLoading ? (
+                <p className="text-xs text-slate-500">Loading resumes...</p>
+              ) : resumes.length === 0 ? (
+                <p className="text-xs text-slate-500">No resumes uploaded yet.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {resumes.map((r) => (
+                    <li key={r.idx} className="flex items-center space-x-2">
+                      <FileText className="w-4 h-4 text-slate-400" />
+                      <a
+                        href={r.Resume_signed_url}
+                        onClick={(e) => handleOpenResume(e, r)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-medium text-brand-700 hover:text-brand-900 hover:underline"
+                      >
+                        {r.File_Name}
+                      </a>
+                      {r.is_Primary && <Badge>Primary</Badge>}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </Card>
         </div>

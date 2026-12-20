@@ -21,7 +21,7 @@ class registered_users(base):
 
 class users_resume(base):
     __tablename__="users_resume" 
-    id=Column(Integer,autoincrement=True,primary_key=True)#new fk
+    idx=Column(Integer,index=True,primary_key=True)#new pk, autoincrement =true in postgres database
     Username=Column(VARCHAR(10))#fk
     File_Name=Column(VARCHAR(128))
     Extension=Column(VARCHAR(50), nullable=False)
@@ -29,6 +29,8 @@ class users_resume(base):
     Extracted_text=Column(VARCHAR(10000), nullable=False)
     Resume_report=Column(VARCHAR(10000), nullable=False)
     Uploaded_at=Column(TIMESTAMP, nullable=False, default=datetime.now())
+    File_path=Column(VARCHAR(256))
+    Resume_signed_url=Column(VARCHAR(1000))
     is_Primary=Column(BOOLEAN)
 
 class registered_admin(base):
