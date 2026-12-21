@@ -56,7 +56,7 @@ const CareerRoadmapPage = () => {
         setRoadmapSteps(res.response); // String fallback
       }
     } catch (err) {
-      const detail = err.response?.data?.detail || err.message || 'Failed to generate roadmap.';
+      const detail = 'Failed to generate roadmap. please ensure your resume is uploaded and try again.';
       setErrorMsg(typeof detail === 'object' ? JSON.stringify(detail) : detail);
     } finally {
       setLoading(false);

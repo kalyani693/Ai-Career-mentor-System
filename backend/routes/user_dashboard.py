@@ -97,10 +97,11 @@ async def resume_analyzer(db:dependancy,user=Depends(check_user), file: Annotate
 @router.post("/Roadmap_Generator",description="Generates detailed Roadmap based on Career Goal",
              response_model=dict[str, str | None],status_code=status.HTTP_200_OK)
 async def roadmap_generator(db:dependancy,user=Depends(check_user), file: Annotated[Optional[UploadFile],None] = File(None)):
-
     extracted_data=extracted_res_data(db,user) 
-    if not extracted_data:
+    if not extracted_data and file:
       extracted_data= await extract_text_from_pdf(file)
+    elif not extracted_data and not file:
+        raise HTTPException(status_code=404,detail="Resume is not Found. Please Upload a updated Resume")  
     roadmap=await generate_roadmap(extracted_data,user.Career_goal)
     return {"response":roadmap}
             

@@ -80,20 +80,14 @@ async def generate_resume_report(extracted_info,job_type):
 def resume_report(db,user): #get from database
     user_file=db.scalars(select(users_resume).where(users_resume.Username==user.Username, users_resume.is_Primary==True)).first()
     
-    if user_file:
-        if user_file.Resume_report:
-            return user_file.Resume_report
-        else:
-            return None
+    if user_file and user_file.Resume_report:
+        return user_file.Resume_report
     else:
-        raise HTTPException(status_code=404,detail="Error in fetching users_file_info, info not found in database.")
+        return None
     
 def extracted_res_data(db,user):  # get from database
     user_file=db.scalars(select(users_resume).where(users_resume.Username==user.Username, users_resume.is_Primary==True)).first()
-    if user_file:
-        if user_file.Extracted_text:
-            return user_file.Extracted_text
-        else:
-            return None
+    if user_file and user_file.Extracted_text:
+        return user_file.Extracted_text
     else:
-        raise HTTPException(status_code=404,detail="Error in fetching users_file_info, info not found in database.")
+        return None
