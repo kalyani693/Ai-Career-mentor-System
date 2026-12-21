@@ -2,7 +2,7 @@ from fastapi import APIRouter,UploadFile,File,Depends,HTTPException,Form,status
 from database.schemas import getdb,registered_users,users_resume
 from model import user_profile,editDetails
 from sqlalchemy.orm import session
-from sqlalchemy import select,update
+from sqlalchemy import select,update,delete
 from typing import Annotated
 from database.schemas import getdb
 from service.registration import authentication,check_user
@@ -137,7 +137,8 @@ async def delete_Resume(db:dependancy,file_path:str,user=Depends(check_user)):
           await delete_file("Resumes",file_path=file_path)
 
           #delete file from local storage
-          db.execute(f"DELETE FROM 'users_resume' WHERE {users_resume.Username}=={user.Username}")
+          stmt=delete(users_resume).where(users_resume.Username==user.Username,users_resume.File_path==file_path)
+          db.execute(stmt)
           db.commit()
 
      except Exception as e:

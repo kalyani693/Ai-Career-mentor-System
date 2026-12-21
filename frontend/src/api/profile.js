@@ -65,3 +65,14 @@ export const editProfilePic = async (newPictureFile) => {
   });
   return response.data;
 };
+
+/**
+ * Delete an uploaded resume
+ * @param {string} filePath - File_path of the resume (from /getResume)
+ */
+export const deleteResume = async (filePath) => {
+  const response = await client.delete('/deleteResume', {
+    params: { file_path: filePath },
+  });
+  return response.data;
+};

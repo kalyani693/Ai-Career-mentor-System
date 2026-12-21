@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { editProfile, editResume, editProfilePic, getUserResumes } from '../api/profile';
+import { editProfile, editResume, editProfilePic, getUserResumes, deleteResume } from '../api/profile';
 import { deleteUserAccount } from '../api/auth';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { User, Edit, Upload, Trash2, Check, Sparkles, FileText, AlertTriangle } from 'lucide-react';
@@ -22,6 +22,7 @@ const UserProfilePage = () => {
   // File states
   const [newResume, setNewResume] = useState(null);
   const [resumeLoading, setResumeLoading] = useState(false);
+  const [deletingIdx, setDeletingIdx] = useState(null);
 
   const [newPic, setNewPic] = useState(null);
   const [picLoading, setPicLoading] = useState(false);
@@ -78,6 +79,29 @@ const UserProfilePage = () => {
       setErrorMsg('Could not open this resume. Please try again.');
     }
   };
+
+  const handleDeleteResume = async (resume) => {
+  if (resume.is_Primary) {
+  setSuccessMsg('');
+  setErrorMsg('Primary resume cannot be deleted. Set another resume as primary first.');
+  return;
+  }
+  if (!window.confirm(`Delete "${resume.File_Name}"? This cannot be undone.`)) return;
+  setErrorMsg('');
+  setSuccessMsg('');
+  setDeletingIdx(resume.idx);
+  try {
+    const res = await deleteResume(resume.File_path);
+    setSuccessMsg('Resume deleted successfully!');
+    await fetchResumes();
+  } catch (err) {
+    console.error('Error deleting resume:', err);
+    const detail = err.response?.data?.detail;
+    setErrorMsg('Failed to delete resume.');
+  } finally {
+    setDeletingIdx(null);
+  }
+};
 
   useEffect(() => {
     fetchResumes();
@@ -377,6 +401,20 @@ const UserProfilePage = () => {
                         {r.File_Name}
                       </a>
                       {r.is_Primary && <Badge>Primary</Badge>}
+
+                      {!r.is_Primary ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteResume(r)}
+                          disabled={deletingIdx === r.idx}
+                          className="ml-auto text-xs font-medium text-red-600 hover:text-red-800 flex items-center space-x-1 disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{deletingIdx === r.idx ? 'Deleting...' : 'Delete'}</span>
+                        </button>
+                      ) : (
+                        <span className="ml-auto text-xs text-slate-400">Primary can't be deleted</span>
+                      )}
                     </li>
                   ))}
                 </ul>
